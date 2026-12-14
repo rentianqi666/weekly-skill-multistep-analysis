@@ -1,0 +1,57 @@
+[
+ {
+  "check": "case_readable",
+  "status": "pass",
+  "detail": "case.json parsed, sha256 7ffc9242edce66ed"
+ },
+ {
+  "check": "columns_distinct",
+  "status": "pass",
+  "detail": "11 columns after normalisation"
+ },
+ {
+  "check": "numeric_columns_present",
+  "status": "pass",
+  "detail": "9 numeric columns"
+ },
+ {
+  "check": "rows_used_positive",
+  "status": "pass",
+  "detail": "96 of 98 rows used"
+ },
+ {
+  "check": "figures_generated",
+  "status": "pass",
+  "detail": "6 figures (SVG always, PNG when matplotlib is installed)"
+ },
+ {
+  "check": "figures_parse_and_carry_data",
+  "status": "pass",
+  "detail": "figures/fig_hist_cement_kg_m3.svg: 19 marks, 20 labels; figures/fig_hist_slag_kg_m3.svg: 19 marks, 20 labels; figures/fig_hist_fly_ash_kg_m3.svg: 19 marks, 19 labels; figures/fig_box_compressive_strength_mpa_by_mix_family.svg: 25 marks, 10 labels"
+ },
+ {
+  "check": "report_numbers_from_results",
+  "status": "pass",
+  "detail": "report.md is rendered from the same dict that fills result.json"
+ },
+ {
+  "check": "multiple_comparison_applied",
+  "status": "pass",
+  "detail": "Holm-Bonferroni over 27 post-hoc pairs and 9 omnibus tests"
+ },
+ {
+  "check": "contract_fields_filled",
+  "status": "pass",
+  "detail": "no contract declared"
+ },
+ {
+  "check": "no_silent_imputation",
+  "status": "pass",
+  "detail": "missing values counted and left in place; ledger records every removal"
+ },
+ {
+  "check": "cross_check_with_scipy",
+  "status": "n/a",
+  "detail": "scipy not needed; see evidence/scipy_crosscheck.json when available"
+ }
+]
