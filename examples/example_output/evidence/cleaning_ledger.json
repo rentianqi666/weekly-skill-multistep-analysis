@@ -1,0 +1,139 @@
+[
+ {
+  "step": "start",
+  "rows": 98,
+  "detail": "98 rows read from example_data.csv"
+ },
+ {
+  "step": "normalise_headers",
+  "rows": 98,
+  "renamed": 0,
+  "detail": "no header change"
+ },
+ {
+  "step": "drop_exact_duplicates",
+  "rows_before": 98,
+  "rows_after": 96,
+  "rows_removed": 2,
+  "rule": "identical on every column, first occurrence kept",
+  "removed_row_indexes": [
+   96,
+   97
+  ],
+  "detail": [
+   {
+    "row_index": 96,
+    "same_as_row_index": 4
+   },
+   {
+    "row_index": 97,
+    "same_as_row_index": 30
+   }
+  ]
+ },
+ {
+  "step": "missing_audit",
+  "rows": 96,
+  "rows_removed": 0,
+  "rule": "report only: missing values are counted and left in place, never imputed silently",
+  "by_column": [
+   {
+    "column": "cement_kg_m3",
+    "missing": 1,
+    "percent": 1.0417
+   },
+   {
+    "column": "water_kg_m3",
+    "missing": 1,
+    "percent": 1.0417
+   },
+   {
+    "column": "superplasticizer_kg_m3",
+    "missing": 1,
+    "percent": 1.0417
+   },
+   {
+    "column": "fine_agg_kg_m3",
+    "missing": 1,
+    "percent": 1.0417
+   },
+   {
+    "column": "age_days",
+    "missing": 2,
+    "percent": 2.0833
+   },
+   {
+    "column": "compressive_strength_mpa",
+    "missing": 2,
+    "percent": 2.0833
+   }
+  ]
+ },
+ {
+  "step": "type_coercion",
+  "rows": 96,
+  "columns_with_coerced_or_missing_values": 6,
+  "detail": [
+   {
+    "column": "cement_kg_m3",
+    "type": "numeric",
+    "present": 97,
+    "parsed_numeric": 97,
+    "coerced_to_null": 0,
+    "reasons": {},
+    "missing": 1,
+    "written_missing_markers": 1
+   },
+   {
+    "column": "water_kg_m3",
+    "type": "numeric",
+    "present": 97,
+    "parsed_numeric": 97,
+    "coerced_to_null": 0,
+    "reasons": {},
+    "missing": 1,
+    "written_missing_markers": 1
+   },
+   {
+    "column": "superplasticizer_kg_m3",
+    "type": "numeric",
+    "present": 97,
+    "parsed_numeric": 97,
+    "coerced_to_null": 0,
+    "reasons": {},
+    "missing": 1,
+    "written_missing_markers": 1
+   },
+   {
+    "column": "fine_agg_kg_m3",
+    "type": "numeric",
+    "present": 97,
+    "parsed_numeric": 97,
+    "coerced_to_null": 0,
+    "reasons": {},
+    "missing": 1,
+    "written_missing_markers": 1
+   },
+   {
+    "column": "age_days",
+    "type": "numeric",
+    "present": 96,
+    "parsed_numeric": 96,
+    "coerced_to_null": 0,
+    "reasons": {},
+    "missing": 2,
+    "written_missing_markers": 2
+   },
+   {
+    "column": "compressive_strength_mpa",
+    "type": "numeric",
+    "present": 96,
+    "parsed_numeric": 96,
+    "coerced_to_null": 0,
+    "reasons": {},
+    "missing": 2,
+    "written_missing_markers": 2
+   }
+  ]
+ }
+]
