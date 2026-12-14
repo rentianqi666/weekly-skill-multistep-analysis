@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="760" viewBox="0 0 760 760">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<style>text{font-family:Helvetica,Arial,sans-serif;font-size:11px;fill:#1f2328}.t{font-size:13px;font-weight:bold}.ax{stroke:#57606a;stroke-width:1}.gr{stroke:#d0d7de;stroke-width:0.6}.l{fill:none;stroke-width:1.6}</style>
+<text fill="#1f2328" class="t" x="24" y="30">Correlation matrix (Pearson r)</text>
+<text fill="#1f2328" x="142" y="122.9" text-anchor="end">cement_kg_m3</text>
+<text fill="#1f2328" x="178.9" y="620" text-anchor="end" transform="rotate(-40 178.9 620)">cement_kg_m3</text>
+<rect x="150.0" y="90.0" width="57.8" height="57.8" fill="#5a5aff" stroke="#ffffff" stroke-width="1"/>
+<rect x="207.8" y="90.0" width="57.8" height="57.8" fill="#f3f3ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="236.7" y="122.9" text-anchor="middle" style="fill:#1f2328">0.07</text>
+<rect x="265.6" y="90.0" width="57.8" height="57.8" fill="#e8e8ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="294.4" y="122.9" text-anchor="middle" style="fill:#1f2328">0.14</text>
+<rect x="323.3" y="90.0" width="57.8" height="57.8" fill="#f0f0ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="352.2" y="122.9" text-anchor="middle" style="fill:#1f2328">0.08</text>
+<rect x="381.1" y="90.0" width="57.8" height="57.8" fill="#ffe1e1" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="410.0" y="122.9" text-anchor="middle" style="fill:#1f2328">-0.18</text>
+<rect x="438.9" y="90.0" width="57.8" height="57.8" fill="#fff6f6" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="467.8" y="122.9" text-anchor="middle" style="fill:#1f2328">-0.05</text>
+<rect x="496.7" y="90.0" width="57.8" height="57.8" fill="#f4f4ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="525.6" y="122.9" text-anchor="middle" style="fill:#1f2328">0.06</text>
+<rect x="554.4" y="90.0" width="57.8" height="57.8" fill="#f1f1ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="583.3" y="122.9" text-anchor="middle" style="fill:#1f2328">0.08</text>
+<rect x="612.2" y="90.0" width="57.8" height="57.8" fill="#8c8cff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="641.1" y="122.9" text-anchor="middle" style="fill:#1f2328">0.69</text>
+<text fill="#1f2328" x="142" y="180.7" text-anchor="end">slag_kg_m3</text>
+<text fill="#1f2328" x="236.7" y="620" text-anchor="end" transform="rotate(-40 236.7 620)">slag_kg_m3</text>
+<rect x="150.0" y="147.8" width="57.8" height="57.8" fill="#f3f3ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="178.9" y="180.7" text-anchor="middle" style="fill:#1f2328">0.07</text>
+<rect x="207.8" y="147.8" width="57.8" height="57.8" fill="#5a5aff" stroke="#ffffff" stroke-width="1"/>
+<rect x="265.6" y="147.8" width="57.8" height="57.8" fill="#ffc9c9" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="294.4" y="180.7" text-anchor="middle" style="fill:#1f2328">-0.33</text>
+<rect x="323.3" y="147.8" width="57.8" height="57.8" fill="#f4f4ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="352.2" y="180.7" text-anchor="middle" style="fill:#1f2328">0.06</text>
+<rect x="381.1" y="147.8" width="57.8" height="57.8" fill="#fffafa" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="410.0" y="180.7" text-anchor="middle" style="fill:#1f2328">-0.03</text>
+<rect x="438.9" y="147.8" width="57.8" height="57.8" fill="#fffbfb" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="467.8" y="180.7" text-anchor="middle" style="fill:#1f2328">-0.02</text>
+<rect x="496.7" y="147.8" width="57.8" height="57.8" fill="#fdfdff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="525.6" y="180.7" text-anchor="middle" style="fill:#1f2328">0.01</text>
+<rect x="554.4" y="147.8" width="57.8" height="57.8" fill="#ececff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="583.3" y="180.7" text-anchor="middle" style="fill:#1f2328">0.11</text>
+<rect x="612.2" y="147.8" width="57.8" height="57.8" fill="#ddddff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="641.1" y="180.7" text-anchor="middle" style="fill:#1f2328">0.20</text>
+<text fill="#1f2328" x="142" y="238.4" text-anchor="end">fly_ash_kg_m3</text>
+<text fill="#1f2328" x="294.4" y="620" text-anchor="end" transform="rotate(-40 294.4 620)">fly_ash_kg_m3</text>
+<rect x="150.0" y="205.6" width="57.8" height="57.8" fill="#e8e8ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="178.9" y="238.4" text-anchor="middle" style="fill:#1f2328">0.14</text>
+<rect x="207.8" y="205.6" width="57.8" height="57.8" fill="#ffc9c9" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="236.7" y="238.4" text-anchor="middle" style="fill:#1f2328">-0.33</text>
+<rect x="265.6" y="205.6" width="57.8" height="57.8" fill="#5a5aff" stroke="#ffffff" stroke-width="1"/>
+<rect x="323.3" y="205.6" width="57.8" height="57.8" fill="#fffefe" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="352.2" y="238.4" text-anchor="middle" style="fill:#1f2328">-0.00</text>
+<rect x="381.1" y="205.6" width="57.8" height="57.8" fill="#fffbfb" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="410.0" y="238.4" text-anchor="middle" style="fill:#1f2328">-0.02</text>
+<rect x="438.9" y="205.6" width="57.8" height="57.8" fill="#fff7f7" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="467.8" y="238.4" text-anchor="middle" style="fill:#1f2328">-0.04</text>
+<rect x="496.7" y="205.6" width="57.8" height="57.8" fill="#f8f8ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="525.6" y="238.4" text-anchor="middle" style="fill:#1f2328">0.04</text>
+<rect x="554.4" y="205.6" width="57.8" height="57.8" fill="#fffbfb" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="583.3" y="238.4" text-anchor="middle" style="fill:#1f2328">-0.02</text>
+<rect x="612.2" y="205.6" width="57.8" height="57.8" fill="#e7e7ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="641.1" y="238.4" text-anchor="middle" style="fill:#1f2328">0.14</text>
+<text fill="#1f2328" x="142" y="296.2" text-anchor="end">water_kg_m3</text>
+<text fill="#1f2328" x="352.2" y="620" text-anchor="end" transform="rotate(-40 352.2 620)">water_kg_m3</text>
+<rect x="150.0" y="263.3" width="57.8" height="57.8" fill="#f0f0ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="178.9" y="296.2" text-anchor="middle" style="fill:#1f2328">0.08</text>
+<rect x="207.8" y="263.3" width="57.8" height="57.8" fill="#f4f4ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="236.7" y="296.2" text-anchor="middle" style="fill:#1f2328">0.06</text>
+<rect x="265.6" y="263.3" width="57.8" height="57.8" fill="#fffefe" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="294.4" y="296.2" text-anchor="middle" style="fill:#1f2328">-0.00</text>
+<rect x="323.3" y="263.3" width="57.8" height="57.8" fill="#5a5aff" stroke="#ffffff" stroke-width="1"/>
+<rect x="381.1" y="263.3" width="57.8" height="57.8" fill="#fff5f5" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="410.0" y="296.2" text-anchor="middle" style="fill:#1f2328">-0.06</text>
+<rect x="438.9" y="263.3" width="57.8" height="57.8" fill="#fff9f9" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="467.8" y="296.2" text-anchor="middle" style="fill:#1f2328">-0.03</text>
+<rect x="496.7" y="263.3" width="57.8" height="57.8" fill="#f3f3ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="525.6" y="296.2" text-anchor="middle" style="fill:#1f2328">0.07</text>
+<rect x="554.4" y="263.3" width="57.8" height="57.8" fill="#fbfbff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="583.3" y="296.2" text-anchor="middle" style="fill:#1f2328">0.02</text>
+<rect x="612.2" y="263.3" width="57.8" height="57.8" fill="#fefeff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="641.1" y="296.2" text-anchor="middle" style="fill:#1f2328">0.01</text>
+<text fill="#1f2328" x="142" y="354.0" text-anchor="end">superplasticizer_k</text>
+<text fill="#1f2328" x="410.0" y="620" text-anchor="end" transform="rotate(-40 410.0 620)">superplasticizer_k</text>
+<rect x="150.0" y="321.1" width="57.8" height="57.8" fill="#ffe1e1" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="178.9" y="354.0" text-anchor="middle" style="fill:#1f2328">-0.18</text>
+<rect x="207.8" y="321.1" width="57.8" height="57.8" fill="#fffafa" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="236.7" y="354.0" text-anchor="middle" style="fill:#1f2328">-0.03</text>
+<rect x="265.6" y="321.1" width="57.8" height="57.8" fill="#fffbfb" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="294.4" y="354.0" text-anchor="middle" style="fill:#1f2328">-0.02</text>
+<rect x="323.3" y="321.1" width="57.8" height="57.8" fill="#fff5f5" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="352.2" y="354.0" text-anchor="middle" style="fill:#1f2328">-0.06</text>
+<rect x="381.1" y="321.1" width="57.8" height="57.8" fill="#5a5aff" stroke="#ffffff" stroke-width="1"/>
+<rect x="438.9" y="321.1" width="57.8" height="57.8" fill="#fcfcff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="467.8" y="354.0" text-anchor="middle" style="fill:#1f2328">0.02</text>
+<rect x="496.7" y="321.1" width="57.8" height="57.8" fill="#fff4f4" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="525.6" y="354.0" text-anchor="middle" style="fill:#1f2328">-0.06</text>
+<rect x="554.4" y="321.1" width="57.8" height="57.8" fill="#f6f6ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="583.3" y="354.0" text-anchor="middle" style="fill:#1f2328">0.05</text>
+<rect x="612.2" y="321.1" width="57.8" height="57.8" fill="#e7e7ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="641.1" y="354.0" text-anchor="middle" style="fill:#1f2328">0.14</text>
+<text fill="#1f2328" x="142" y="411.8" text-anchor="end">coarse_agg_kg_m3</text>
+<text fill="#1f2328" x="467.8" y="620" text-anchor="end" transform="rotate(-40 467.8 620)">coarse_agg_kg_m3</text>
+<rect x="150.0" y="378.9" width="57.8" height="57.8" fill="#fff6f6" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="178.9" y="411.8" text-anchor="middle" style="fill:#1f2328">-0.05</text>
+<rect x="207.8" y="378.9" width="57.8" height="57.8" fill="#fffbfb" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="236.7" y="411.8" text-anchor="middle" style="fill:#1f2328">-0.02</text>
+<rect x="265.6" y="378.9" width="57.8" height="57.8" fill="#fff7f7" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="294.4" y="411.8" text-anchor="middle" style="fill:#1f2328">-0.04</text>
+<rect x="323.3" y="378.9" width="57.8" height="57.8" fill="#fff9f9" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="352.2" y="411.8" text-anchor="middle" style="fill:#1f2328">-0.03</text>
+<rect x="381.1" y="378.9" width="57.8" height="57.8" fill="#fcfcff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="410.0" y="411.8" text-anchor="middle" style="fill:#1f2328">0.02</text>
+<rect x="438.9" y="378.9" width="57.8" height="57.8" fill="#5a5aff" stroke="#ffffff" stroke-width="1"/>
+<rect x="496.7" y="378.9" width="57.8" height="57.8" fill="#fffafa" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="525.6" y="411.8" text-anchor="middle" style="fill:#1f2328">-0.02</text>
+<rect x="554.4" y="378.9" width="57.8" height="57.8" fill="#ffe8e8" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="583.3" y="411.8" text-anchor="middle" style="fill:#1f2328">-0.13</text>
+<rect x="612.2" y="378.9" width="57.8" height="57.8" fill="#fff4f4" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="641.1" y="411.8" text-anchor="middle" style="fill:#1f2328">-0.06</text>
+<text fill="#1f2328" x="142" y="469.6" text-anchor="end">fine_agg_kg_m3</text>
+<text fill="#1f2328" x="525.6" y="620" text-anchor="end" transform="rotate(-40 525.6 620)">fine_agg_kg_m3</text>
+<rect x="150.0" y="436.7" width="57.8" height="57.8" fill="#f4f4ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="178.9" y="469.6" text-anchor="middle" style="fill:#1f2328">0.06</text>
+<rect x="207.8" y="436.7" width="57.8" height="57.8" fill="#fdfdff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="236.7" y="469.6" text-anchor="middle" style="fill:#1f2328">0.01</text>
+<rect x="265.6" y="436.7" width="57.8" height="57.8" fill="#f8f8ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="294.4" y="469.6" text-anchor="middle" style="fill:#1f2328">0.04</text>
+<rect x="323.3" y="436.7" width="57.8" height="57.8" fill="#f3f3ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="352.2" y="469.6" text-anchor="middle" style="fill:#1f2328">0.07</text>
+<rect x="381.1" y="436.7" width="57.8" height="57.8" fill="#fff4f4" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="410.0" y="469.6" text-anchor="middle" style="fill:#1f2328">-0.06</text>
+<rect x="438.9" y="436.7" width="57.8" height="57.8" fill="#fffafa" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="467.8" y="469.6" text-anchor="middle" style="fill:#1f2328">-0.02</text>
+<rect x="496.7" y="436.7" width="57.8" height="57.8" fill="#5a5aff" stroke="#ffffff" stroke-width="1"/>
+<rect x="554.4" y="436.7" width="57.8" height="57.8" fill="#fcfcff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="583.3" y="469.6" text-anchor="middle" style="fill:#1f2328">0.02</text>
+<rect x="612.2" y="436.7" width="57.8" height="57.8" fill="#fafaff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="641.1" y="469.6" text-anchor="middle" style="fill:#1f2328">0.02</text>
+<text fill="#1f2328" x="142" y="527.3" text-anchor="end">age_days</text>
+<text fill="#1f2328" x="583.3" y="620" text-anchor="end" transform="rotate(-40 583.3 620)">age_days</text>
+<rect x="150.0" y="494.4" width="57.8" height="57.8" fill="#f1f1ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="178.9" y="527.3" text-anchor="middle" style="fill:#1f2328">0.08</text>
+<rect x="207.8" y="494.4" width="57.8" height="57.8" fill="#ececff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="236.7" y="527.3" text-anchor="middle" style="fill:#1f2328">0.11</text>
+<rect x="265.6" y="494.4" width="57.8" height="57.8" fill="#fffbfb" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="294.4" y="527.3" text-anchor="middle" style="fill:#1f2328">-0.02</text>
+<rect x="323.3" y="494.4" width="57.8" height="57.8" fill="#fbfbff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="352.2" y="527.3" text-anchor="middle" style="fill:#1f2328">0.02</text>
+<rect x="381.1" y="494.4" width="57.8" height="57.8" fill="#f6f6ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="410.0" y="527.3" text-anchor="middle" style="fill:#1f2328">0.05</text>
+<rect x="438.9" y="494.4" width="57.8" height="57.8" fill="#ffe8e8" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="467.8" y="527.3" text-anchor="middle" style="fill:#1f2328">-0.13</text>
+<rect x="496.7" y="494.4" width="57.8" height="57.8" fill="#fcfcff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="525.6" y="527.3" text-anchor="middle" style="fill:#1f2328">0.02</text>
+<rect x="554.4" y="494.4" width="57.8" height="57.8" fill="#5a5aff" stroke="#ffffff" stroke-width="1"/>
+<rect x="612.2" y="494.4" width="57.8" height="57.8" fill="#a1a1ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="641.1" y="527.3" text-anchor="middle" style="fill:#1f2328">0.57</text>
+<text fill="#1f2328" x="142" y="585.1" text-anchor="end">compressive_streng</text>
+<text fill="#1f2328" x="641.1" y="620" text-anchor="end" transform="rotate(-40 641.1 620)">compressive_streng</text>
+<rect x="150.0" y="552.2" width="57.8" height="57.8" fill="#8c8cff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="178.9" y="585.1" text-anchor="middle" style="fill:#1f2328">0.69</text>
+<rect x="207.8" y="552.2" width="57.8" height="57.8" fill="#ddddff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="236.7" y="585.1" text-anchor="middle" style="fill:#1f2328">0.20</text>
+<rect x="265.6" y="552.2" width="57.8" height="57.8" fill="#e7e7ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="294.4" y="585.1" text-anchor="middle" style="fill:#1f2328">0.14</text>
+<rect x="323.3" y="552.2" width="57.8" height="57.8" fill="#fefeff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="352.2" y="585.1" text-anchor="middle" style="fill:#1f2328">0.01</text>
+<rect x="381.1" y="552.2" width="57.8" height="57.8" fill="#e7e7ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="410.0" y="585.1" text-anchor="middle" style="fill:#1f2328">0.14</text>
+<rect x="438.9" y="552.2" width="57.8" height="57.8" fill="#fff4f4" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="467.8" y="585.1" text-anchor="middle" style="fill:#1f2328">-0.06</text>
+<rect x="496.7" y="552.2" width="57.8" height="57.8" fill="#fafaff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="525.6" y="585.1" text-anchor="middle" style="fill:#1f2328">0.02</text>
+<rect x="554.4" y="552.2" width="57.8" height="57.8" fill="#a1a1ff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="583.3" y="585.1" text-anchor="middle" style="fill:#1f2328">0.57</text>
+<rect x="612.2" y="552.2" width="57.8" height="57.8" fill="#5a5aff" stroke="#ffffff" stroke-width="1"/>
+<text fill="#1f2328" x="150" y="734">Pearson r, red = negative, blue = positive</text>
+</svg>
