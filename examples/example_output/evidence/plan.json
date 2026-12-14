@@ -1,0 +1,49 @@
+{
+ "steps": [
+  {
+   "step": "load",
+   "why": "always: the case names a dataset"
+  },
+  {
+   "step": "profile",
+   "why": "always: field semantics and types must be checked before computing"
+  },
+  {
+   "step": "missing_audit",
+   "why": "the request mentions missing values"
+  },
+  {
+   "step": "duplicate_audit",
+   "why": "the request mentions duplicate records"
+  },
+  {
+   "step": "correlation",
+   "why": "the request asks about relationships between variables"
+  },
+  {
+   "step": "group_tests",
+   "why": "the request asks whether groups differ"
+  },
+  {
+   "step": "regression",
+   "why": "the request asks for a predictive relationship"
+  },
+  {
+   "step": "figures",
+   "why": "the request asks for figures"
+  },
+  {
+   "step": "report",
+   "why": "the request asks for a written summary"
+  },
+  {
+   "step": "contract_fill",
+   "why": "the case declares 6 required output fields"
+  },
+  {
+   "step": "descriptive",
+   "why": "default completeness: a reviewable report needs this"
+  }
+ ],
+ "triggered_by": "this table holds 28-day and long-age compressive strength measurements for three binder families. check the records for duplicated rows and missing values, report how many rows each rule removes, describe the numeric columns, test whether compressive_strength_mpa differs between mix_family, report the strongest correlation and fit a linear model for compressive_strength_mpa on the mixture variable"
+}
