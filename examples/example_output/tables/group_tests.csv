@@ -1,0 +1,10 @@
+variable,test,statistic,df,p_value,p_holm,effect,why
+cement_kg_m3,Welch ANOVA,0.2835489850547942,,0.7540902905669806,1.0,0.005893970031182228,"3+ groups, normality not rejected: Welch ANOVA (variance-safe)"
+slag_kg_m3,Kruskal-Wallis,90.00462606013879,2,0.0,0.0,,"3+ groups, normality rejected: Kruskal-Wallis"
+fly_ash_kg_m3,Kruskal-Wallis,90.00462606013879,2,0.0,0.0,,"3+ groups, normality rejected: Kruskal-Wallis"
+water_kg_m3,Welch ANOVA,0.39270870006636793,,0.6769110737101571,1.0,0.00865006604292346,"3+ groups, normality not rejected: Welch ANOVA (variance-safe)"
+superplasticizer_kg_m3,Welch ANOVA,0.4181179160993667,,0.6601499113274265,1.0,0.008931239390539318,"3+ groups, normality not rejected: Welch ANOVA (variance-safe)"
+coarse_agg_kg_m3,Welch ANOVA,0.12803521061308074,,0.8800566153427747,1.0,0.003156720661808814,"3+ groups, normality not rejected: Welch ANOVA (variance-safe)"
+fine_agg_kg_m3,Welch ANOVA,0.6979662664654837,,0.5015135431573732,1.0,0.015766581537409882,"3+ groups, normality not rejected: Welch ANOVA (variance-safe)"
+age_days,Kruskal-Wallis,0.5634532499449737,2,0.7544799123098284,1.0,,"3+ groups, normality rejected: Kruskal-Wallis"
+compressive_strength_mpa,Welch ANOVA,1.7941565570672497,,0.1751149627639863,1.0,0.03302026894770033,"3+ groups, normality not rejected: Welch ANOVA (variance-safe)"
