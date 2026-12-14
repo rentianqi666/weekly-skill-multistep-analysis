@@ -1,0 +1,10 @@
+{
+ "deduplicate": true,
+ "missing_policy": "report_only",
+ "outlier_method": "IQR(1.5) and modified z-score(3.5), flag only",
+ "iqr_multiplier": 1.5,
+ "group_test_policy": "Welch/parametric when normality is not rejected, rank-based otherwise",
+ "multiple_comparison": "Holm-Bonferroni",
+ "alpha": 0.05,
+ "no_silent_imputation": true
+}
