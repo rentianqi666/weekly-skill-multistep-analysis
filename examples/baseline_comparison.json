@@ -1,0 +1,67 @@
+{
+ "what_this_is": "artifact-level comparison on one file; not a benchmark score and not a measurement of any agent",
+ "case": "example-concrete-mix",
+ "response": "compressive_strength_mpa",
+ "group_column": "mix_family",
+ "rows": {
+  "naive_used": 98,
+  "skill_used": 96,
+  "difference": 2,
+  "why": "the naive path keeps exact duplicates; the skill removes 2 and reports it"
+ },
+ "group_means": {
+  "GGBS": {
+   "naive": 33.902580645161294,
+   "skill": 33.902580645161294,
+   "delta": 0.0
+  },
+  "OPC": {
+   "naive": 29.741515151515152,
+   "skill": 30.24125,
+   "delta": -0.4997348484848487
+  },
+  "PFA": {
+   "naive": 34.78125,
+   "skill": 34.440322580645166,
+   "delta": 0.34092741935483417
+  }
+ },
+ "test": {
+  "naive": {
+   "test": "One-way ANOVA",
+   "p_value": 0.11859751864423707,
+   "assumptions_checked": false,
+   "correction": null,
+   "effect_size": null
+  },
+  "skill": {
+   "test": "Welch ANOVA",
+   "p_value": 0.1751149627639863,
+   "p_holm": 1.0,
+   "assumptions_checked": true,
+   "correction": "Holm-Bonferroni over 9 variables",
+   "effect_size": 0.03302026894770033
+  }
+ },
+ "deliverable_completeness": {
+  "naive": {
+   "artifacts": 0,
+   "evidence_fields": 0,
+   "uncertainty_notes": 0,
+   "qa_checks": 0,
+   "figures": 0,
+   "report": false,
+   "ledger_entries": 0
+  },
+  "skill": {
+   "artifacts": 13,
+   "evidence_fields": 8,
+   "uncertainty_notes": 3,
+   "qa_checks": 11,
+   "figures": 6,
+   "report": true,
+   "ledger_entries": 5
+  }
+ },
+ "honest_caveat": "Two of these differences are not automatically improvements: a corrected p is more conservative, and a group mean computed on all rows is not wrong if the duplicates are genuine replicates. The point is that the skill states which it did and the naive path cannot."
+}
