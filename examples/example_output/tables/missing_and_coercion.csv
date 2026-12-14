@@ -1,0 +1,13 @@
+column,missing,percent,coerced_to_null,total
+cement_kg_m3,1,1.0417,,98
+water_kg_m3,1,1.0417,,98
+superplasticizer_kg_m3,1,1.0417,,98
+fine_agg_kg_m3,1,1.0417,,98
+age_days,2,2.0833,,98
+compressive_strength_mpa,2,2.0833,,98
+cement_kg_m3,1,,0,97
+water_kg_m3,1,,0,97
+superplasticizer_kg_m3,1,,0,97
+fine_agg_kg_m3,1,,0,97
+age_days,2,,0,96
+compressive_strength_mpa,2,,0,96
