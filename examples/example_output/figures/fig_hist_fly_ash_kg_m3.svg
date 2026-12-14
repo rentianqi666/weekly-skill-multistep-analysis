@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<style>text{font-family:Helvetica,Arial,sans-serif;font-size:11px;fill:#1f2328}.t{font-size:13px;font-weight:bold}.ax{stroke:#57606a;stroke-width:1}.gr{stroke:#d0d7de;stroke-width:0.6}.l{fill:none;stroke-width:1.6}</style>
+<text fill="#1f2328" class="t" x="64" y="24">Distribution of fly_ash_kg_m3</text>
+<rect x="64.0" y="44.0" width="42.3" height="260.0" fill="#72b7b2"/>
+<text fill="#1f2328" x="85.2" y="41.0" text-anchor="middle">66</text>
+<rect x="110.0" y="300.1" width="42.3" height="3.9" fill="#72b7b2"/>
+<text fill="#1f2328" x="131.2" y="297.1" text-anchor="middle">1</text>
+<rect x="156.0" y="296.1" width="42.3" height="7.9" fill="#72b7b2"/>
+<text fill="#1f2328" x="177.2" y="293.1" text-anchor="middle">2</text>
+<rect x="202.0" y="284.3" width="42.3" height="19.7" fill="#72b7b2"/>
+<text fill="#1f2328" x="223.2" y="281.3" text-anchor="middle">5</text>
+<rect x="248.0" y="288.2" width="42.3" height="15.8" fill="#72b7b2"/>
+<text fill="#1f2328" x="269.2" y="285.2" text-anchor="middle">4</text>
+<rect x="294.0" y="304.0" width="42.3" height="0.0" fill="#72b7b2"/>
+<rect x="340.0" y="284.3" width="42.3" height="19.7" fill="#72b7b2"/>
+<text fill="#1f2328" x="361.2" y="281.3" text-anchor="middle">5</text>
+<rect x="386.0" y="296.1" width="42.3" height="7.9" fill="#72b7b2"/>
+<text fill="#1f2328" x="407.2" y="293.1" text-anchor="middle">2</text>
+<rect x="432.0" y="284.3" width="42.3" height="19.7" fill="#72b7b2"/>
+<text fill="#1f2328" x="453.2" y="281.3" text-anchor="middle">5</text>
+<rect x="478.0" y="300.1" width="42.3" height="3.9" fill="#72b7b2"/>
+<text fill="#1f2328" x="499.2" y="297.1" text-anchor="middle">1</text>
+<rect x="524.0" y="300.1" width="42.3" height="3.9" fill="#72b7b2"/>
+<text fill="#1f2328" x="545.2" y="297.1" text-anchor="middle">1</text>
+<rect x="570.0" y="288.2" width="42.3" height="15.8" fill="#72b7b2"/>
+<text fill="#1f2328" x="591.2" y="285.2" text-anchor="middle">4</text>
+<line class="gr" stroke="#d0d7de" stroke-width="0.6" x1="64.0" y1="44" x2="64.0" y2="304"/>
+<text fill="#1f2328" x="64.0" y="320" text-anchor="middle">0</text>
+<line class="gr" stroke="#d0d7de" stroke-width="0.6" x1="202.0" y1="44" x2="202.0" y2="304"/>
+<text fill="#1f2328" x="202.0" y="320" text-anchor="middle">41.4</text>
+<line class="gr" stroke="#d0d7de" stroke-width="0.6" x1="340.0" y1="44" x2="340.0" y2="304"/>
+<text fill="#1f2328" x="340.0" y="320" text-anchor="middle">82.8</text>
+<line class="gr" stroke="#d0d7de" stroke-width="0.6" x1="478.0" y1="44" x2="478.0" y2="304"/>
+<text fill="#1f2328" x="478.0" y="320" text-anchor="middle">124</text>
+<line class="gr" stroke="#d0d7de" stroke-width="0.6" x1="616.0" y1="44" x2="616.0" y2="304"/>
+<text fill="#1f2328" x="616.0" y="320" text-anchor="middle">166</text>
+<line class="ax" stroke="#57606a" stroke-width="1" x1="64" y1="304" x2="616" y2="304"/>
+<text fill="#1f2328" x="320" y="342">fly_ash_kg_m3</text>
+<text fill="#1f2328" x="18" y="44" transform="rotate(-90 18 44)">count</text>
+</svg>
