@@ -1,0 +1,10 @@
+column,assessed,flag_count,percent_flagged,lower_bound,upper_bound,action
+cement_kg_m3,True,0,0.0,-51.12500000000003,723.475,"flagged only, values retained"
+slag_kg_m3,True,15,15.625,-50.325,83.875,"flagged only, values retained"
+fly_ash_kg_m3,True,5,5.208,-79.80000000000001,133.0,"flagged only, values retained"
+water_kg_m3,True,0,0.0,68.42500000000001,291.425,"flagged only, values retained"
+superplasticizer_kg_m3,True,0,0.0,-5.327500000000002,20.932500000000005,"flagged only, values retained"
+coarse_agg_kg_m3,True,0,0.0,649.6750000000002,1236.6749999999997,"flagged only, values retained"
+fine_agg_kg_m3,True,0,0.0,427.84999999999974,1147.8500000000001,"flagged only, values retained"
+age_days,True,21,21.875,-127.5,220.5,"flagged only, values retained"
+compressive_strength_mpa,True,0,0.0,5.012500000000003,60.8925,"flagged only, values retained"
