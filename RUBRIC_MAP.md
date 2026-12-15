@@ -10,7 +10,7 @@ comparison possible.
 | scoring point | how it is answered | evidence |
 |-|-|-|
 | 任务完成度 15 — 导入→清洗→分析→可视化→报告真的在同一环境里串通 | One command runs all five stages against the same cleaned rows; the report is rendered from the same dict that fills `result.json`, so stage 5 cannot drift from stages 2–4 | `scripts/analyze.py` (`build_ctx`, `render_report`), `examples/example_output/report.md`, `examples/example_output/result.json` |
-| 结果正确性 15 — 数值、统计口径、图形算对，处理规则与实际执行一致 | Distributions validated against published critical values (36 checks, 1e-8); identities (Welch ANOVA ≡ Welch t², ANOVA ≡ pooled t²); histogram bar counts sum to n; rules in `rules.json` are the ones the ledger shows executing | `scripts/verify_distributions.py`, `evidence/rules.json`, `evidence/cleaning_ledger.json`, `examples/example_output/figures/` |
+| 结果正确性 15 — 数值、统计口径、图形算对，处理规则与实际执行一致 | Distributions validated against published critical values (41 checks, 1e-8); identities (Welch ANOVA ≡ Welch t², ANOVA ≡ pooled t²); histogram bar counts sum to n; rules in `rules.json` are the ones the ledger shows executing | `scripts/verify_distributions.py`, `evidence/rules.json`, `evidence/cleaning_ledger.json`, `examples/example_output/figures/` |
 | 结果完整性 5 — 题目要求的字段、检查点、产物是否覆盖 | Contract discovery covers four declaration shapes and fills every field; six artefact families always written; 11 QA checks | `docs/CONTRACT.md` §1, `result.json.contract`, `result.json.qa_checks` |
 | 结果可核验性 5 — 证据链完整到可以重跑 | sha256 of input, script and every output; the exact script is copied into the output; ledger gives rows before/after per rule; scipy cross-check file states its own availability | `evidence/run_manifest.json`, `evidence/scipy_crosscheck.json`, `code/analyze.py` |
 
