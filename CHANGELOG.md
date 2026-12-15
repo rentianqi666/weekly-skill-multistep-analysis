@@ -4,6 +4,73 @@ Version history of the skill itself. The bugs listed here were found while
 building and testing it; they are kept because "what we got wrong and how we
 found out" is the part of a change log that helps the next person.
 
+## 1.4.0
+
+**Database queries, identifier-aware grouping, and a result validator.**
+
+- `--sql` and `--table` command-line options for SQLite datasets, so the calling
+  agent can run the query the request needs; the case file remains the default.
+  The query that actually ran is recorded in `input.query` and `results.query`
+  and is re-runnable.
+- `pick_group_column` skips identifier-like columns (`*_id`, `id`,
+  `unnamed_0`, or a column whose values are all distinct): testing one group per
+  specimen would produce a large p-value for nothing. The skipped names are
+  recorded in the `group_reason` string.
+- `scripts/verify_result.py`: standalone validator — parses result.json, checks
+  `case_id`, a known `status`, a non-empty `status_reason` when not ok, that
+  every declared contract field is present and non-empty, that every referenced
+  artifact exists, and that no figure is marked invalid. Exit 0/1, JSON output.
+- `SKILL.md` documents the SQL options and the validator; the test-count claims
+  in README/RUBRIC_MAP were brought up to date (41 numerical checks).
+
+## 1.3.0
+
+**Figures and captions** — charts that say what they show, in the file and in the report.
+
+- Histogram: dashed reference lines for the mean and the median, with their values.
+- Box plot: the group comparison result (test, p, Holm-adjusted p) as a subtitle.
+- Every figure carries a `caption` field in `result.json` and a matching line in
+  report.md; `figures/index.json` is a machine-readable list of the figures.
+- Scatter caption records n and Pearson r; heatmap caption records the column count
+  and the encoding.
+
+## 1.2.0
+
+**Regression diagnostics and categorical association** — the two places where a
+reviewer would previously have found "not covered yet".
+
+- `results.regression.diagnostics`: residual normality (Jarque-Bera),
+  heteroscedasticity (Breusch-Pagan), VIF per predictor from auxiliary
+  regressions, Durbin-Watson on the row order, `max_vif`,
+  `collinear_predictors[]`. Screening checks, labelled as such.
+- `results.categorical_association`: chi-square test of independence for every
+  pair of categorical columns, Cramer's V, Holm correction, and
+  `expected_lt5` where the asymptotic p is unreliable.
+- Report: "7b. Regression diagnostics" and "7c. Categorical association"
+  sections; the regression finding now carries the residual and VIF numbers.
+- Docs updated where they used to say these checks were out of scope
+  (LIMITATIONS §7, METHODS §5, README limits).
+
+## 1.1.0
+
+**Statistics** — confidence intervals and a checkable findings list.
+
+- 95% confidence interval for every mean (`mean_ci95`), from the t distribution,
+  null where n < 2 or sd = 0. With a small n the t interval is the honest one;
+  the normal approximation would be too narrow.
+- Welch confidence interval for the mean difference in pairwise comparisons
+  (`diff`, `diff_ci95`), mean-based branch only.
+- `findings[]`: one sentence per checkable result, each carrying the field it was
+  generated from (row accounting, missing values, outlier flags, the focus group
+  test, the multiple-comparison count, the strongest correlation, the regression).
+  Rendered as "0. Key findings" at the top of `report.md`.
+- `t_quantile`, the inverse t CDF by bisection, validated against unrounded
+  critical values in `verify_distributions.py` (41 checks now).
+
+**Fixed** — degrees of freedom printed as `6e+01` instead of `61.8` in findings and
+report (a precision argument that pushed a two-digit number into scientific
+notation); a p-value now reads `p<1e-16` rather than `p=<1e-16`.
+
 ## 1.0.0
 
 First complete release.
