@@ -83,8 +83,8 @@ canonical key already holds the right content.
 | `input` | object | the dataset as resolved: `source`, `kind`, `encoding`, `query`, `table`, `candidates_tried` |
 | `dataset` | object | `rows_in`, `rows_used`, `columns`, `column_kinds`, `numeric_columns`, `categorical_columns`, `header_map` |
 | `cleaning` | object | `rules`, `ledger[]`, `rows_in`, `rows_out`, `missing[]`, `coercion[]`, `outliers{}` |
-| `results` | object | `descriptives`, `group_comparison`, `posthoc`, `correlation`, `regression`, `query` |
-| `figures` | array | one object per chart (path, kind, variable, group column, `svg_valid`, `readable`, `png` when matplotlib exists) |
+| `results` | object | `descriptives`, `group_comparison`, `posthoc`, `correlation`, `categorical_association`, `regression`, `query` |
+| `figures` | array | one object per chart: `path`, `kind`, `variable` (or `variables`), `group_column`, `caption`, optional `subtitle`, `svg_valid`, `svg_elements`, `svg_labels`, `readable`, `png` when matplotlib exists; also listed in `figures/index.json` |
 | `artifacts` | object | relative paths of `report`, `tables[]`, `figures[]`, `code` |
 | `evidence` | object | `files`, `input_sha256`, `script_sha256`, and the evidence file paths |
 | `sources` | array | provenance records for the input and the task statement |
@@ -92,6 +92,7 @@ canonical key already holds the right content.
 | `limitations` | array | strings; the standing boundaries of the method |
 | `qa_checks` | array | `{check, status, detail}` with status `pass` · `warn` · `fail` · `n/a` |
 | `change_log` | array | versions and the notes that go with them |
+| `findings` | array | one `{kind, statement, evidence}` per checkable result; `evidence` names the field the sentence was generated from |
 | `contract` | object | as in §1 |
 | *(declared fields)* | any | one entry per contract field, aliased at the top level |
 
@@ -114,6 +115,8 @@ canonical key already holds the right content.
 
 ### `descriptives{column}`
 `n, missing, mean, sd, min, q1, median, q3, max, iqr, cv, skew, kurtosis`.
+`mean_ci95` is the 95% confidence interval for the mean from the t distribution
+(`mean ± t(0.975, n−1)·sd/√n`), null when n < 2 or sd = 0.
 Quantiles use R type 7 (the numpy default). `skew` and `kurtosis` are the
 bias-corrected sample estimators (G1, G2, as `scipy.stats.skew/kurtosis` with
 `bias=False`); `kurtosis` is excess kurtosis, so a normal sample sits near 0.
@@ -129,8 +132,10 @@ bias-corrected sample estimators (G1, G2, as `scipy.stats.skew/kurtosis` with
 
 ### `posthoc`
 `groups[]`, `correction`, `comparisons{col}[]`. Each comparison is
-`{pair, test, family, statistic, p_value, p_adjusted_holm}` plus the effect size of
-that family. `family` is `rank` after a rank-based omnibus test and `mean` after a
+`{pair, test, family, statistic, df, diff, diff_ci95, p_value, p_adjusted_holm}` plus
+the effect size of that family. `diff` is the mean difference (a − b) and
+`diff_ci95` its Welch confidence interval; both are present on the mean-based
+branch only. `family` is `rank` after a rank-based omnibus test and `mean` after a
 mean-based one — the same family as the test it follows. A pair where both groups
 are constant is reported as `test: "not assessable"` with a `reason`, not as a
 missing value.
@@ -140,9 +145,25 @@ missing value.
 Each pair carries `pearson_r/p`, `spearman_rho/p`, `n`, `pearson_p_holm`,
 `significant_after_correction`. Zero-variance columns are listed in `excluded`.
 
+### `categorical_association`
+`ok`, `pairs[]`, `correction`, `note`. Each pair is
+`{x, y, n, chi2, df, p_value, p_adjusted_holm, cramers_v, min_expected,
+expected_lt5, significant_after_correction}`. `expected_lt5` marks a pair whose
+smallest expected cell count is under 5, where the asymptotic p is unreliable;
+the value is reported rather than silently suppressed.
+
 ### `regression`
 `ok`, `target`, `target_reason`, `predictors[]`, `n`, `r2`, `adj_r2`, `f`, `f_p`,
-`df_resid`, `coefficients[]` (`term, estimate, std_error, t, p`), `note`.
+`df_resid`, `coefficients[]` (`term, estimate, std_error, t, p`), `diagnostics`,
+`note`.
+
+`diagnostics` = `{assessed, residual_normality (Jarque-Bera), heteroscedasticity
+(Breusch-Pagan chi-square), durbin_watson, durbin_watson_note, vif{}, max_vif,
+collinear_predictors[]}`. VIF is computed from auxiliary regressions; a predictor
+that is exactly explained by the others is `null` (infinite), not a large number.
+Durbin-Watson describes the row sequence and means something only when rows are in
+time or run order.
+
 When the design is singular or there are too few complete rows it returns
 `ok: false` with `reason` — it never reports a fabricated R².
 
