@@ -12,7 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from analyze import (  # noqa: E402
-    t_cdf, t_sf2, f_sf, chi2_sf, norm_cdf, betainc, quantile,
+    t_cdf, t_sf2, t_quantile, f_sf, chi2_sf, norm_cdf, betainc, quantile,
     welch_t, welch_anova, anova, kruskal, mann_whitney, holm, spearman,
     pearson, rankdata, describe,
 )
@@ -40,6 +40,12 @@ check("t_cdf(1.812461123,10)", t_cdf(1.812461123, 10), 0.95, 1e-8)
 check("t_cdf(2.776445105,4)", t_cdf(2.776445105, 4), 0.975, 1e-8)
 check("t_sf2(1.959964,1e6)", t_sf2(1.959964, 1000000), 0.05, 1e-5)
 check("t_sf2(0,10)", t_sf2(0.0, 10), 1.0, 1e-12)
+# inverse CDF used for the confidence intervals
+check("t_quantile(0.975,10)", t_quantile(0.975, 10), 2.228138852, 1e-6)
+check("t_quantile(0.975,1)", t_quantile(0.975, 1), 12.70620474, 1e-5)
+check("t_quantile(0.95,10)", t_quantile(0.95, 10), 1.812461123, 1e-6)
+check("t_quantile(0.5,5)", t_quantile(0.5, 5), 0.0, 1e-12)
+check("t_quantile(t_cdf round trip)", t_cdf(t_quantile(0.975, 7), 7), 0.975, 1e-9)
 
 # --- F ------------------------------------------------------------------
 check("f_sf(3.098391212,3,20)", f_sf(3.098391212, 3, 20), 0.05, 1e-7)
