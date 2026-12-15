@@ -33,6 +33,19 @@ read the full result. Works with the Python standard library alone; `scipy` and
 If the command fails outright, run it once more with `python3` before concluding
 the skill is broken, and report the exit code with the message.
 
+If the dataset is a SQLite database and the request needs a particular query, pass
+it explicitly — the query that actually ran is recorded in `result.json`
+(`input.query`, `results.query`), so the reviewer can re-run it:
+
+```bash
+python3 scripts/analyze.py --case /input/case.json --out /app/output --work /app/work \
+    --sql "SELECT group_name, AVG(length_mm) AS mean_length FROM samples GROUP BY group_name" \
+    --table samples
+```
+
+`--table` selects the table when no query is given; both default to whatever the
+case file says, and a case file query always wins over nothing.
+
 Then:
 
 1. Read the printed summary. If `"status": "ok"` or `"partial"`, continue.
@@ -48,11 +61,12 @@ If the script exits non-zero, `result.json` is still written with
 
 | path | content |
 |------|---------|
-| `result.json` | the contract-bearing result: `case_id`, `status`, plan, cleaning ledger, descriptives, tests, correlations, regression, figures, evidence, artefacts, uncertainty, `qa_checks`, `change_log`, plus every field the case declared |
+| `result.json` | the contract-bearing result: `case_id`, `status`, `findings` (one checkable sentence per result, each with the field it came from), plan, cleaning ledger, descriptives with 95% CIs, tests with CIs and effect sizes, correlations, regression, figures, evidence, artefacts, uncertainty, `qa_checks`, `change_log`, plus every field the case declared |
 | `report.md` | the narrative, rendered from the same dict that fills `result.json` |
 | `tables/*.csv` | `descriptives`, `missing_and_coercion`, `outliers_flagged`, `group_tests`, `correlations`, `regression_coefficients` |
 | `figures/*.svg` | dependency-free vector charts (always produced) |
 | `figures/*.png` | the same charts through matplotlib, when it is installed |
+| `figures/index.json` | machine-readable figure list: path, kind, variable, n, caption |
 | `evidence/cleaning_ledger.json` | every cleaning step with rows before/after and the rule that fired |
 | `evidence/rules.json` | the exact decision rules used (dedup, missing policy, outlier method, α, correction) |
 | `evidence/plan.json` | which analysis steps ran and *why* (derived from the request text) |
@@ -126,7 +140,8 @@ assumed from a file).
 
 ```bash
 python scripts/selftest.py              # 40 behavioural checks, generates its own fixtures
-python scripts/verify_distributions.py  # 36 checks against published critical values
+python scripts/verify_distributions.py  # 41 checks against published critical values
+python scripts/verify_result.py --result /app/output/result.json   # contract + artifact self-check
 ```
 
 `selftest.py` covers the ordinary path, both contract shapes, SQLite, embedded
