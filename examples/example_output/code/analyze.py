@@ -42,7 +42,7 @@ import time
 import traceback
 import xml.etree.ElementTree as ET
 
-VERSION = "1.0.0"
+VERSION = "1.4.0"
 SCHEMA = "multistep-analysis/result-1"
 
 # --------------------------------------------------------------------------
@@ -180,17 +180,27 @@ def fmt_p(p):
     return "%.4f" % p
 
 
+def fmt_p_eq(p):
+    """A p-value as it reads in a sentence: 'p=0.1234' or 'p<1e-16'."""
+    text = fmt_p(p)
+    if text == "NA":
+        return "p=NA"
+    if text.startswith("<"):
+        return "p%s" % text
+    return "p=%s" % text
+
+
 def fmt_df(test):
     """Degrees of freedom as the test actually reports them: Welch designs carry
     two, chi-square designs carry one."""
     if not isinstance(test, dict):
         return "NA"
     if test.get("df") is not None:
-        return fmt(test["df"], 2)
+        return fmt(test["df"], 4)
     if test.get("df1") is not None and test.get("df2") is not None:
-        return "%s, %s" % (fmt(test["df1"], 0), fmt(test["df2"], 1))
+        return "%s, %s" % (fmt(test["df1"], 4), fmt(test["df2"], 4))
     if test.get("df1") is not None:
-        return fmt(test["df1"], 0)
+        return fmt(test["df1"], 4)
     return "NA"
 
 
@@ -316,6 +326,51 @@ def t_sf2(t, df):
     return max(0.0, min(1.0, 2.0 * min(cdf, 1.0 - cdf)))
 
 
+_TQ_CACHE = {}
+
+
+def t_quantile(p, df):
+    """Inverse Student-t CDF by bisection.
+
+    Only needed for confidence intervals, so a bisection on t_cdf is enough and
+    keeps the code to one verified routine instead of a second approximation.
+    Results are cached because the same (p, df) pair recurs for every group.
+    """
+    if df <= 0 or p is None or p <= 0.0 or p >= 1.0:
+        return None
+    if abs(p - 0.5) < 1e-15:
+        return 0.0
+    key = (round(p, 8), round(float(df), 6))
+    if key in _TQ_CACHE:
+        return _TQ_CACHE[key]
+    lo, hi = -1.0, 1.0
+    for _ in range(80):
+        c = t_cdf(hi, df)
+        if c is None:
+            return None
+        if c >= p:
+            break
+        hi *= 2.0
+        lo = -hi
+    result = None
+    for _ in range(200):
+        mid = (lo + hi) / 2.0
+        c = t_cdf(mid, df)
+        if c is None:
+            break
+        if c < p:
+            lo = mid
+        else:
+            hi = mid
+        if hi - lo < 1e-12:
+            result = (lo + hi) / 2.0
+            break
+    if result is None:
+        result = (lo + hi) / 2.0
+    _TQ_CACHE[key] = result
+    return result
+
+
 def f_sf(f, df1, df2):
     if f is None or f <= 0 or df1 <= 0 or df2 <= 0:
         return None
@@ -337,12 +392,21 @@ def describe(values):
     vals = [v for v in values if v is not None]
     out = {"n": len(vals), "missing": len(values) - len(vals)}
     if not vals:
-        out.update({k: None for k in ("mean", "sd", "min", "q1", "median", "q3", "max", "iqr", "cv", "skew", "kurtosis")})
+        out.update({k: None for k in ("mean", "sd", "min", "q1", "median", "q3", "max",
+                                      "iqr", "cv", "skew", "kurtosis", "mean_ci95")})
         return out
     sv = sorted(vals)
     mean = sum(vals) / len(vals)
     sd = statistics.stdev(vals) if len(vals) > 1 else 0.0
     q1, q3 = quantile(sv, 0.25), quantile(sv, 0.75)
+    # 95% CI for the mean from the t distribution: with a small n this is the
+    # honest interval, whereas the normal approximation would be too narrow.
+    mean_ci95 = None
+    if len(vals) > 1 and sd > 0:
+        tq = t_quantile(0.975, len(vals) - 1)
+        if tq is not None:
+            half = tq * sd / math.sqrt(len(vals))
+            mean_ci95 = [mean - half, mean + half]
     out.update(
         mean=mean,
         sd=sd,
@@ -355,6 +419,7 @@ def describe(values):
         cv=(sd / mean) if mean else None,
         skew=sample_skewness(vals),
         kurtosis=sample_excess_kurtosis(vals),
+        mean_ci95=mean_ci95,
     )
     return out
 
@@ -459,8 +524,15 @@ def welch_t(a, b):
     df = se2 ** 2 / ((va / na) ** 2 / (na - 1) + (vb / nb) ** 2 / (nb - 1))
     pooled_sd = math.sqrt(((na - 1) * va + (nb - 1) * vb) / (na + nb - 2)) if na + nb > 2 else 0.0
     d = (ma - mb) / pooled_sd if pooled_sd else None
+    diff = ma - mb
+    tq = t_quantile(0.975, df)
+    diff_ci95 = None
+    if tq is not None:
+        half = tq * math.sqrt(se2)
+        diff_ci95 = [diff - half, diff + half]
     return {"test": "Welch t", "statistic": t, "df": df, "p_value": t_sf2(t, df),
-            "mean_a": ma, "mean_b": mb, "cohens_d": d, "assessed": True}
+            "mean_a": ma, "mean_b": mb, "diff": diff, "diff_ci95": diff_ci95,
+            "cohens_d": d, "assessed": True}
 
 
 def mann_whitney(a, b):
@@ -903,6 +975,7 @@ CONTRACT_KEYS = (
 FIELD_HINTS = [
     ("figure", ["figure", "figures", "chart", "charts", "plot", "plots", "visualization", "visualisation", "image", "images"]),
     ("clean", ["clean", "cleaning", "cleaned", "prepared", "tidy"]),
+    ("findings", ["finding", "findings", "key_findings", "takeaways"]),
     # a contract field named "analysis_result" or "main_results" is asking for
     # the computed results, not for a generic dump
     ("results", ["result", "analysis", "main_result", "findings", "measurement"]),
@@ -1250,10 +1323,27 @@ def screen_outliers(table, rows, rules):
 # --------------------------------------------------------------------------
 
 
+def _looks_like_identifier(table, col):
+    """An identifier column is not a group, however few levels it happens to have.
+
+    Treating sample_id as a grouping factor would run one test per specimen and
+    report a spectacular p-value for nothing."""
+    low = col.lower()
+    if low in ("id", "index", "row_id", "rowid", "unnamed_0", "unnamed: 0") or low.endswith("_id"):
+        return True
+    vals = [str(r.get(col)) for r in table.rows if r.get(col) is not None]
+    if len(vals) >= 5 and len(set(vals)) == len(vals):
+        return True
+    return False
+
+
 def pick_group_column(table, task_text, contract):
     cats = [c for c in table.categorical_cols if 2 <= len({r.get(c) for r in table.rows}) <= 20]
+    skipped = [c for c in cats if _looks_like_identifier(table, c)]
+    cats = [c for c in cats if c not in skipped]
     if not cats:
-        return None, "no categorical column with 2-20 levels"
+        return None, ("no categorical column with 2-20 levels"
+                      + (" (identifier-like columns skipped: %s)" % ", ".join(skipped) if skipped else ""))
     text = (task_text or "").lower()
     for c in cats:
         if re.search(r"\b" + re.escape(c) + r"\b", text) or c in text:
@@ -1265,7 +1355,8 @@ def pick_group_column(table, task_text, contract):
             if token in c:
                 return c, "matched semantic token '%s'" % token
     best = min(cats, key=lambda c: len({r.get(c) for r in table.rows}))
-    return best, "smallest-cardinality categorical column (assumption recorded)"
+    return best, ("smallest-cardinality categorical column (assumption recorded)"
+                  + ("; identifier-like skipped: %s" % ", ".join(skipped) if skipped else ""))
 
 
 def pick_target(table, task_text):
@@ -1478,10 +1569,149 @@ def regression_analysis(table, rows, target, predictors):
     for i, name in enumerate(["intercept"] + predictors):
         coefs.append({"term": name, "estimate": fit["coefficients"][i],
                       "std_error": fit["std_errors"][i], "t": fit["t"][i], "p": fit["p"][i]})
+    diagnostics = regression_diagnostics(fit, predictors, X)
     return {"ok": True, "target": target, "predictors": predictors, "n": fit["n"],
             "r2": fit["r2"], "adj_r2": fit["adj_r2"], "f": fit["f"], "f_p": fit["f_p"],
             "df_resid": fit["df_resid"], "coefficients": coefs,
-            "note": "OLS on complete cases only; multicollinearity and residual diagnostics listed in limitations"}
+            "diagnostics": diagnostics,
+            "note": "OLS on complete cases only. Diagnostics are screening checks, not tests of "
+                    "the causal structure; residual normality by Jarque-Bera, constant variance by "
+                    "Breusch-Pagan, collinearity by VIF, serial order by Durbin-Watson."}
+
+
+def durbin_watson(residuals):
+    """DW statistic on the residuals in row order. Order carries meaning only if
+    the rows are a time or run sequence; the result says so."""
+    if len(residuals) < 3:
+        return None
+    num = sum((residuals[i] - residuals[i - 1]) ** 2 for i in range(1, len(residuals)))
+    den = sum(r * r for r in residuals)
+    return (num / den) if den > 0 else None
+
+
+def breusch_pagan(residuals, X):
+    """LM test for heteroscedasticity: regress squared residuals on the design,
+    n*R^2 ~ chi2(k). Returns None when the auxiliary fit is unusable."""
+    if len(residuals) < 4 or not X:
+        return None
+    e2 = [r * r for r in residuals]
+    aux = ols(e2, X)
+    if not aux.get("ok"):
+        return None
+    lm = aux["n"] * aux["r2"]
+    k = len(X[0]) if X[0] else 0
+    return {"test": "Breusch-Pagan", "statistic": lm, "df": k,
+            "p_value": chi2_sf(lm, k) if k > 0 else None,
+            "assessed": True}
+
+
+def vif(X, predictors):
+    """Variance inflation factors from auxiliary regressions. A predictor that is
+    exactly explained by the others is reported as None (infinite), not as a
+    large number."""
+    k = len(predictors)
+    if k <= 1:
+        return {predictors[0]: 1.0} if k == 1 else {}
+    out = {}
+    for j in range(k):
+        yj = [row[j] for row in X]
+        Xj = [[row[i] for i in range(k) if i != j] for row in X]
+        aux = ols(yj, Xj)
+        if not aux.get("ok"):
+            out[predictors[j]] = None
+            continue
+        r2 = aux.get("r2")
+        if r2 is None:
+            out[predictors[j]] = None
+        elif r2 >= 1.0:
+            out[predictors[j]] = None
+        else:
+            out[predictors[j]] = 1.0 / (1.0 - r2)
+    return out
+
+
+def regression_diagnostics(fit, predictors, X):
+    """Screening diagnostics for the fitted model."""
+    residuals = fit.get("residuals") or []
+    if not residuals:
+        return {"assessed": False, "reason": "residuals unavailable"}
+    jb = jarque_bera(residuals)
+    bp = breusch_pagan(residuals, X)
+    dw = durbin_watson(residuals)
+    vifs = vif(X, predictors)
+    finite = [v for v in vifs.values() if isinstance(v, (int, float))]
+    return {
+        "assessed": True,
+        "residual_normality": jb,
+        "heteroscedasticity": bp,
+        "durbin_watson": dw,
+        "durbin_watson_note": "meaningful when rows are in time or run order; otherwise it only describes the row sequence",
+        "vif": vifs,
+        "max_vif": max(finite) if finite else None,
+        "collinear_predictors": sorted(k for k, v in vifs.items()
+                                       if v is None or (isinstance(v, (int, float)) and v > 10)),
+    }
+
+
+def categorical_association(table, rows):
+    """Chi-square test of independence for every pair of categorical columns,
+    with Cramer's V as the effect size and a warning when an expected count is
+    below 5 (where the asymptotic p is unreliable)."""
+    cats = list(table.categorical_cols)
+    if len(cats) < 2:
+        return {"ok": False, "pairs": [],
+                "reason": "need at least two categorical columns",
+                "note": "categorical columns found: %s" % (cats or "none")}
+    pairs, raw_p = [], []
+    for i, a in enumerate(cats):
+        for b in cats[i + 1:]:
+            la = sorted({str(r.get(a)) for r in rows if r.get(a) is not None})
+            lb = sorted({str(r.get(b)) for r in rows if r.get(b) is not None})
+            if len(la) < 2 or len(lb) < 2 or len(la) > 50 or len(lb) > 50:
+                continue
+            ia = {v: k for k, v in enumerate(la)}
+            ib = {v: k for k, v in enumerate(lb)}
+            ct = [[0] * len(lb) for _ in la]
+            n = 0
+            for r in rows:
+                va, vb = r.get(a), r.get(b)
+                if va is None or vb is None:
+                    continue
+                ct[ia[str(va)]][ib[str(vb)]] += 1
+                n += 1
+            if n < 5:
+                continue
+            row_tot = [sum(rw) for rw in ct]
+            col_tot = [sum(ct[i2][j2] for i2 in range(len(la))) for j2 in range(len(lb))]
+            chi2_val, min_exp = 0.0, None
+            for i2 in range(len(la)):
+                for j2 in range(len(lb)):
+                    exp = row_tot[i2] * col_tot[j2] / n
+                    if min_exp is None or exp < min_exp:
+                        min_exp = exp
+                    if exp > 0:
+                        chi2_val += (ct[i2][j2] - exp) ** 2 / exp
+            df_ = (len(la) - 1) * (len(lb) - 1)
+            p = chi2_sf(chi2_val, df_)
+            denom = n * (min(len(la), len(lb)) - 1)
+            v = math.sqrt(chi2_val / denom) if denom > 0 else None
+            pair = {"x": a, "y": b, "n": n, "chi2": chi2_val, "df": df_, "p_value": p,
+                    "cramers_v": v, "min_expected": min_exp,
+                    "expected_lt5": bool(min_exp is not None and min_exp < 5),
+                    "rows_x_levels": len(la), "cols_y_levels": len(lb)}
+            pairs.append(pair)
+            if p is not None:
+                raw_p.append(p)
+    if not pairs:
+        return {"ok": False, "pairs": [],
+                "reason": "no categorical pair with at least 2 levels each and 5 usable rows"}
+    adj = holm(raw_p)
+    for pair, a in zip(pairs, adj):
+        pair["p_adjusted_holm"] = a
+        pair["significant_after_correction"] = (a is not None and a < 0.05)
+    return {"ok": True, "pairs": pairs,
+            "correction": "Holm-Bonferroni across %d pairs" % len(pairs),
+            "note": "chi-square p is asymptotic; expected_lt5 marks cells where it is unreliable"}
 
 
 # --------------------------------------------------------------------------
@@ -1586,6 +1816,21 @@ def svg_hist(values, title, xlabel, bins=12, width=640, height=360):
         out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#72b7b2"/>' % (x, y, slot * 0.92, h))
         if c:
             out.append('<text x="%.1f" y="%.1f" text-anchor="middle">%d</text>' % (x + slot * 0.46, y - 3, c))
+    # Mean and median reference lines: without them it is tempting to read the
+    # tallest bar as "the typical value".
+    mean_v = sum(values) / len(values)
+    med_v = quantile(sorted(values), 0.5)
+
+    def _hx(v):
+        return pad_l + (v - lo) / (hi - lo) * plot_w
+
+    for val, label, colour, dash in ((mean_v, "mean %s" % fmt(mean_v, 4), "#c0392b", "4,3"),
+                                     (med_v, "median %s" % fmt(med_v, 4), "#2c6fbb", "6,3")):
+        x = _hx(val)
+        out.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="1.4" stroke-dasharray="%s"/>'
+                   % (x, pad_t, x, pad_t + plot_h, colour, dash))
+        out.append('<text x="%.1f" y="%d" style="fill:%s">%s</text>'
+                   % (x + 3, pad_t + 12, colour, _esc(label)))
     for t in range(5):
         frac = t / 4.0
         x = pad_l + frac * plot_w
@@ -1598,12 +1843,14 @@ def svg_hist(values, title, xlabel, bins=12, width=640, height=360):
     return _finish_svg(out)
 
 
-def svg_box(groups, title, ylabel, width=680, height=400):
-    pad_l, pad_r, pad_t, pad_b = 64, 24, 44, 80
+def svg_box(groups, title, ylabel, subtitle=None, width=680, height=400):
+    pad_l, pad_r, pad_t, pad_b = 64, 24, (58 if subtitle else 44), 80
     plot_w, plot_h = width - pad_l - pad_r, height - pad_t - pad_b
     allv = [v for g in groups.values() for v in g]
     out = _svg_header(width, height)
     out.append('<text class="t" x="%d" y="24">%s</text>' % (pad_l, _esc(title)))
+    if subtitle:
+        out.append('<text x="%d" y="40" style="fill:#57606a">%s</text>' % (pad_l, _esc(subtitle)))
     if not allv:
         out.append('<text x="%d" y="%d">no numeric values available</text>' % (pad_l, pad_t + 20))
         out.append("</svg>")
@@ -1794,7 +2041,9 @@ def make_figures(table, rows, group_col, stats, fig_dir):
             fh.write(svg_hist(vals, "Distribution of %s" % col, col))
         figures.append({"id": name, "kind": "histogram", "variable": col,
                         "path": os.path.relpath(path, os.path.dirname(fig_dir)).replace("\\", "/"),
-                        "n": len(vals), "data_source": "cleaned table"})
+                        "n": len(vals), "data_source": "cleaned table",
+                        "caption": "Histogram of %s, n=%d; dashed lines mark the mean and the median."
+                                   % (col, len(vals))})
         if plt is not None:
             try:
                 fig, ax = plt.subplots(figsize=(6.4, 3.6), dpi=110)
@@ -1835,14 +2084,25 @@ def make_figures(table, rows, group_col, stats, fig_dir):
             if len(groups) >= 2:
                 name = "fig_box_%s_by_%s" % (target, group_col)
                 path = os.path.join(fig_dir, name + ".svg")
+                gv = (stats.get("group", {}).get("variables") or {}).get(target, {})
+                gt = gv.get("test") or {}
+                subtitle = None
+                if gt.get("p_value") is not None:
+                    adj = (stats.get("group", {}).get("multiple_comparison") or {}).get("adjusted_p", {})
+                    subtitle = "%s: %s, Holm %s" % (
+                        gt.get("test"), fmt_p_eq(gt.get("p_value")), fmt_p_eq(adj.get(target)))
                 with open(path, "w", encoding="utf-8") as fh:
-                    fh.write(svg_box(groups, "%s by %s" % (target, group_col), target))
+                    fh.write(svg_box(groups, "%s by %s" % (target, group_col), target, subtitle))
                 figures.append({"id": name, "kind": "boxplot", "variable": target,
                                 "group_column": group_col,
                                 "path": os.path.relpath(path, os.path.dirname(fig_dir)).replace("\\", "/"),
                                 "group_sizes": {k: len(v) for k, v in groups.items()},
                                 "data_source": "cleaned table",
-                                "note": "box = IQR, line = median, dots = values beyond 1.5 IQR"})
+                                "subtitle": subtitle,
+                                "note": "box = IQR, line = median, dots = values beyond 1.5 IQR",
+                                "caption": "Box plot of %s by %s; box = IQR, line = median, dots beyond 1.5xIQR%s."
+                                           % (target, group_col,
+                                              ("; test: " + subtitle) if subtitle else "")})
                 if plt is not None:
                     try:
                         fig, ax = plt.subplots(figsize=(6.8, 4.0), dpi=110)
@@ -1874,7 +2134,9 @@ def make_figures(table, rows, group_col, stats, fig_dir):
                         "path": os.path.relpath(path, os.path.dirname(fig_dir)).replace("\\", "/"),
                         "n": top["n"], "pearson_r": top["pearson_r"],
                         "data_source": "cleaned table",
-                        "note": "line is the least-squares fit through the plotted points"})
+                        "note": "line is the least-squares fit through the plotted points",
+                        "caption": "Scatter of %s against %s, n=%d, Pearson r=%s, with the least-squares fit."
+                                   % (top["y"], top["x"], top["n"], fmt(top["pearson_r"], 3))})
         if plt is not None:
             try:
                 pairs = [(x, y) for x, y in zip(xs, ys) if x is not None and y is not None]
@@ -1909,13 +2171,157 @@ def make_figures(table, rows, group_col, stats, fig_dir):
         figures.append({"id": "fig_corr_heatmap", "kind": "heatmap", "variables": cols,
                         "path": os.path.relpath(path, os.path.dirname(fig_dir)).replace("\\", "/"),
                         "note": "diagonal is 1 by construction and omitted in the labels",
-                        "data_source": "cleaned table"})
+                        "data_source": "cleaned table",
+                        "caption": "Pearson correlation matrix across %d numeric columns; "
+                                   "blue positive, red negative, values printed in each cell."
+                                   % len(cols)})
     return figures
 
 
 # --------------------------------------------------------------------------
 # report
 # --------------------------------------------------------------------------
+
+
+def build_findings(ctx):
+    """One sentence per checkable result, each carrying the field it came from.
+
+    These are generated from the same dict that fills result.json, so a finding
+    cannot say something the tables do not. The list is kept short on purpose:
+    a reader should be able to check every sentence against a field.
+    """
+    out = []
+    led = {s.get("step"): s for s in ctx["ledger"]}
+    q = ctx["quality"]
+    tb = ctx["table"]
+    dup = (led.get("drop_exact_duplicates") or {}).get("rows_removed", 0)
+    out.append({
+        "kind": "row_accounting",
+        "statement": "%d rows read, %d used after removing %d exact duplicate row(s)."
+                     % (tb["rows_in"], tb["rows_out"], dup),
+        "evidence": "cleaning.ledger / evidence/cleaning_ledger.json",
+    })
+    if q["missing"]:
+        worst = max(q["missing"], key=lambda m: m["missing"])
+        out.append({
+            "kind": "missing_values",
+            "statement": "Missing values in %d column(s); the largest is %s with %d missing cells "
+                         "(%.2f%% of rows). They are counted and left in place, not imputed."
+                         % (len(q["missing"]), worst["column"], worst["missing"], worst["percent"]),
+            "evidence": "cleaning.missing / tables/missing_and_coercion.csv",
+        })
+    flagged = {k: v for k, v in ctx["outliers"].items()
+               if v.get("assessed") and v.get("flag_count_union")}
+    if flagged:
+        parts = ", ".join("%s %d" % (k, v["flag_count_union"])
+                          for k, v in sorted(flagged.items(),
+                                             key=lambda kv: -kv[1]["flag_count_union"])[:4])
+        out.append({
+            "kind": "outliers",
+            "statement": "%d column(s) carry values beyond the 1.5x IQR bounds (%s); "
+                         "the values were flagged, not removed." % (len(flagged), parts),
+            "evidence": "cleaning.outliers / tables/outliers_flagged.csv",
+        })
+
+    g = ctx["stats"].get("group", {})
+    if g.get("ok"):
+        adj = (g.get("multiple_comparison") or {}).get("adjusted_p", {})
+        variables = g["variables"]
+        response = (ctx["stats"].get("regression") or {}).get("target")
+        focus = response if response in variables else None
+        if focus is None:
+            cand = [(c, (variables[c].get("test") or {}).get("p_value")) for c in variables
+                    if (variables[c].get("test") or {}).get("p_value") is not None]
+            if cand:
+                focus = min(cand, key=lambda x: x[1])[0]
+        if focus:
+            var = variables[focus]
+            t = var.get("test", {})
+            p = t.get("p_value")
+            if p is not None:
+                pa = adj.get(focus)
+                eff = None
+                for k in ("eta_squared", "epsilon_squared", "cohens_d", "rank_biserial"):
+                    if t.get(k) is not None:
+                        eff = (k, t[k])
+                        break
+                normal = (var.get("assumption_normality") or {}).get("all_normal_at_0.05")
+                decision = ("a difference is supported"
+                            if (pa if pa is not None else p) < 0.05
+                            else "no difference is supported")
+                out.append({
+                    "kind": "group_comparison",
+                    "statement": "%s by %s: %s (statistic=%s, df=%s, %s, %s%s). "
+                                 "Normality screen across groups: %s. At alpha=0.05: %s."
+                                 % (focus, g["group_column"], t.get("test"),
+                                    fmt(t.get("statistic"), 4), fmt_df(t),
+                                    fmt_p_eq(p), "Holm " + fmt_p_eq(pa),
+                                    (", %s=%s" % (eff[0], fmt(eff[1], 3))) if eff else "",
+                                    "not rejected" if normal else "rejected or not assessable",
+                                    decision),
+                    "evidence": "results.group_comparison.variables.%s.test" % focus,
+                })
+        sig = [c for c in sorted(variables)
+               if adj.get(c) is not None and adj[c] < 0.05]
+        tested = sum(1 for c in variables if (variables[c].get("test") or {}).get("p_value") is not None)
+        if tested:
+            out.append({
+                "kind": "multiple_comparison",
+                "statement": "%d of %d tested variables show a group difference after Holm correction%s."
+                             % (len(sig), tested, (": " + ", ".join(sig[:4])) if sig else ""),
+                "evidence": "results.group_comparison.multiple_comparison",
+            })
+
+    corr = ctx["stats"].get("correlation", {})
+    if corr.get("ok") and corr.get("strongest"):
+        s = corr["strongest"][0]
+        out.append({
+            "kind": "correlation",
+            "statement": "Strongest association: %s vs %s, Pearson r=%s (n=%d, %s, Holm %s); "
+                         "Spearman rho=%s."
+                         % (s["x"], s["y"], fmt(s["pearson_r"], 3), s["n"],
+                            fmt_p_eq(s["pearson_p"]), fmt_p_eq(s.get("pearson_p_holm")),
+                            fmt(s.get("spearman_rho"), 3)),
+            "evidence": "results.correlation.strongest[0]",
+        })
+
+    cat = ctx["stats"].get("categorical_association", {})
+    if cat.get("ok") and cat.get("pairs"):
+        sig = [p for p in cat["pairs"] if p.get("significant_after_correction")]
+        first = (sig or cat["pairs"])[0]
+        out.append({
+            "kind": "categorical_association",
+            "statement": "%d categorical pair(s) tested, %d significant after Holm; "
+                         "largest example %s vs %s: chi-square=%s (df=%d, %s), Cramer's V=%s."
+                         % (len(cat["pairs"]), len(sig), first["x"], first["y"],
+                            fmt(first["chi2"], 3), first["df"], fmt_p_eq(first["p_value"]),
+                            fmt(first["cramers_v"], 3)),
+            "evidence": "results.categorical_association.pairs",
+        })
+
+    reg = ctx["stats"].get("regression", {})
+    if reg.get("ok"):
+        terms = sorted(reg["coefficients"], key=lambda c: -abs(c["t"] or 0))[:2]
+        top = "; ".join("%s %s (%s)" % (c["term"], fmt(c["estimate"], 4), fmt_p_eq(c["p"]))
+                        for c in terms)
+        dg = reg.get("diagnostics") or {}
+        diag_text = ""
+        if dg.get("assessed"):
+            rn = dg.get("residual_normality") or {}
+            bp = dg.get("heteroscedasticity") or {}
+            diag_text = (" Residuals: Jarque-Bera %s; heteroscedasticity %s; max VIF=%s."
+                         % (fmt_p_eq(rn.get("p_value")), fmt_p_eq(bp.get("p_value")) if bp else "not assessable",
+                            fmt(dg.get("max_vif"), 3)))
+        out.append({
+            "kind": "regression",
+            "statement": "OLS of %s on %d predictor(s): R^2=%s, adjusted R^2=%s, F=%s (%s), n=%d. "
+                         "Strongest terms by |t|: %s.%s"
+                         % (reg["target"], len(reg["predictors"]), fmt(reg["r2"], 4),
+                            fmt(reg["adj_r2"], 4), fmt(reg["f"], 3), fmt_p_eq(reg["f_p"]),
+                            reg["n"], top, diag_text),
+            "evidence": "results.regression",
+        })
+    return out
 
 
 def render_report(ctx):
@@ -1941,6 +2347,14 @@ def render_report(ctx):
     A("Every number below is interpolated from `result.json`; the same dict fills the")
     A("tables and the figures. Cross-check any figure with `evidence/cleaning_ledger.json`")
     A("and `tables/*.csv`.")
+    A("")
+    A("## 0. Key findings")
+    A("")
+    if ctx.get("findings"):
+        for f in ctx["findings"]:
+            A("- %s *(evidence: `%s`)*" % (f["statement"], f["evidence"]))
+    else:
+        A("- No findings were generated (see the status above).")
     A("")
     A("## 1. Request and plan")
     A("")
@@ -2083,15 +2497,62 @@ def render_report(ctx):
             A("| `%s` | %s | %s | %s | %s |" % (c["term"], fmt(c["estimate"], 4),
                                                 fmt(c["std_error"], 4), fmt(c["t"], 3), fmt_p(c["p"])))
         A("")
+        dg = reg.get("diagnostics") or {}
+        if dg.get("assessed"):
+            A("### 7b. Regression diagnostics")
+            A("")
+            rn = dg.get("residual_normality") or {}
+            bp = dg.get("heteroscedasticity") or {}
+            A("| check | statistic | df | p | reading |")
+            A("|-------|-----------|----|---|---------|")
+            A("| residual normality (Jarque-Bera) | %s | %s | %s | %s |"
+              % (fmt(rn.get("statistic"), 4), rn.get("df"), fmt_p(rn.get("p_value")),
+                 "not rejected" if (rn.get("p_value") or 0) >= 0.05 else "departure from normality"))
+            A("| heteroscedasticity (Breusch-Pagan) | %s | %s | %s | %s |"
+              % (fmt(bp.get("statistic"), 4) if bp else "NA", bp.get("df") if bp else "NA",
+                 fmt_p(bp.get("p_value")) if bp else "NA",
+                 "constant variance not rejected" if bp and (bp.get("p_value") or 0) >= 0.05
+                 else ("variance not constant" if bp else "not assessable")))
+            A("")
+            A("Durbin-Watson = %s (%s)" % (fmt(dg.get("durbin_watson"), 3),
+                                           dg.get("durbin_watson_note", "")))
+            A("")
+            vif_map = dg.get("vif") or {}
+            if vif_map:
+                A("VIF per predictor (above 10 is collinear):")
+                A("")
+                for name, val in sorted(vif_map.items(), key=lambda kv: -(kv[1] or 1e9)):
+                    A("- `%s`: %s" % (name, "infinite (perfectly explained by the others)"
+                                      if val is None else fmt(val, 3)))
+                A("")
+    cat = ctx["stats"].get("categorical_association", {})
+    if cat.get("ok"):
+        A("## 7c. Categorical association")
+        A("")
+        A("| x | y | n | chi-square | df | p | p (Holm) | Cramer's V | min expected |")
+        A("|---|---|---|------------|----|---|----------|------------|--------------|")
+        for pr in cat["pairs"]:
+            A("| `%s` | `%s` | %d | %s | %s | %s | %s | %s | %s%s |" % (
+                pr["x"], pr["y"], pr["n"], fmt(pr["chi2"], 3), pr["df"],
+                fmt_p(pr["p_value"]), fmt_p(pr.get("p_adjusted_holm")),
+                fmt(pr["cramers_v"], 3), fmt(pr["min_expected"], 2),
+                " (warning: <5)" if pr.get("expected_lt5") else ""))
+        A("")
+        A("%s" % cat.get("note", ""))
+        A("")
     if ctx["figures"]:
         A("## 8. Figures")
         A("")
         for f in ctx["figures"]:
-            A("- `%s` - %s (%s)%s" % (f["path"], f["kind"], f.get("variable", f.get("variables", "")),
-                                      ", PNG: `%s`" % f["png"] if f.get("png") else ""))
+            A("- `%s` - %s%s%s" % (f["path"], f["kind"],
+                                   " (%s)" % f.get("variable", f.get("variables", "")) if f.get("variable", f.get("variables", "")) else "",
+                                   ", PNG: `%s`" % f["png"] if f.get("png") else ""))
+            if f.get("caption"):
+                A("  - %s" % f["caption"])
         A("")
         A("Each figure is drawn from the same cleaned rows used for the tables; the")
         A("caption states the variable, the sample size and the encoding.")
+        A("The machine-readable figure list is `figures/index.json`.")
         A("")
     A("## 9. Uncertainty and limits")
     A("")
@@ -2156,6 +2617,7 @@ def assemble_result(ctx):
             "group_comparison": ctx["stats"].get("group"),
             "posthoc": ctx["stats"].get("posthoc"),
             "correlation": ctx["stats"].get("correlation"),
+            "categorical_association": ctx["stats"].get("categorical_association"),
             "regression": ctx["stats"].get("regression"),
             "query": ctx["stats"].get("query"),
         },
@@ -2177,6 +2639,7 @@ def assemble_result(ctx):
         "limitations": ctx["limitations"],
         "qa_checks": ctx["qa_checks"],
         "change_log": ctx["change_log"],
+        "findings": ctx.get("findings", []),
         "contract": ctx["contract"],
     }
     # --- contract fill -------------------------------------------------------
@@ -2194,6 +2657,8 @@ def assemble_result(ctx):
             return "semantic", ctx["figures"], semantic
         if semantic == "clean":
             return "semantic", body["cleaning"], semantic
+        if semantic == "findings":
+            return "semantic", ctx.get("findings", []), semantic
         if semantic == "results":
             return "semantic", body["results"], semantic
         # A field that names a specific analysis gets that analysis, not a copy of
@@ -2317,6 +2782,7 @@ def build_ctx(args):
         "limitations": [],
         "qa_checks": [],
         "change_log": [],
+        "findings": [],
         "contract": {},
         "input_sha": "",
         "script_sha": sha256_bytes(open(os.path.abspath(__file__), "rb").read()),
@@ -2426,8 +2892,11 @@ def build_ctx(args):
                 if isinstance(spec.get(k), str):
                     path = spec[k]
                     break
-            table_name = spec.get("table") or spec.get("table_name") or spec.get("sheet")
-            query = spec.get("query") or spec.get("sql")
+            # --sql / --table let the calling agent supply the query the request
+            # actually needs; the case file remains the default when they are absent.
+            table_name = (spec.get("table") or spec.get("table_name") or spec.get("sheet")
+                          or getattr(args, "table", None))
+            query = spec.get("query") or spec.get("sql") or getattr(args, "sql", None)
             if query:
                 db = spec.get("path") or spec.get("db") or spec.get("database")
                 if db:
@@ -2488,7 +2957,8 @@ def build_ctx(args):
                         text, enc_used, _ = read_text_any(full)
                         headers, rows = load_csv_text(text, full)
                     elif ext in (".sqlite", ".sqlite3", ".db"):
-                        headers, rows, q, tname = load_sqlite(full)
+                        headers, rows, q, tname = load_sqlite(
+                            full, getattr(args, "table", None), getattr(args, "sql", None))
                         source_info = {"source": full, "kind": "sqlite", "query": q, "table": tname}
                     elif ext in (".json", ".jsonl"):
                         continue
@@ -2603,6 +3073,7 @@ def build_ctx(args):
         else:
             ctx["stats"]["group"] = {"ok": False, "reason": group_why}
         ctx["stats"]["correlation"] = correlation_analysis(table, rows_clean)
+        ctx["stats"]["categorical_association"] = categorical_association(table, rows_clean)
         target, target_why = pick_target(table, task_text)
         predictors = [c for c in table.numeric_cols if c != target]
         ctx["stats"]["regression"] = regression_analysis(table, rows_clean, target, predictors)
@@ -2612,6 +3083,13 @@ def build_ctx(args):
         ctx["figures"] = make_figures(table, rows_clean, group_col, ctx["stats"],
                                       os.path.join(out_dir, "figures"))
         ctx["figures"] = validate_svgs(ctx["figures"], out_dir)
+        if ctx["figures"]:
+            try:
+                with open(os.path.join(out_dir, "figures", "index.json"), "w", encoding="utf-8") as fh:
+                    json.dump({"figures": ctx["figures"]}, fh, ensure_ascii=False, indent=1, default=str)
+                ctx["artifacts"]["figures_index"] = "figures/index.json"
+            except OSError:
+                pass
         log("figures=%d" % len(ctx["figures"]))
 
     # ---- tables + report
@@ -2699,12 +3177,13 @@ def build_ctx(args):
         "figures": len(ctx["figures"]),
         "contract": ctx["contract"].get("coverage"),
     }
+    ctx["findings"] = build_findings(ctx)
 
     ctx["limitations"] = [
         "Automatic column roles (group, target) are heuristic; the recorded reason in each result must be checked before the finding is quoted.",
         "Normality is screened with Jarque-Bera; with fewer than 8 values per group no normality check is made and the parametric choice is an assumption, stated in the result.",
         "Outliers are flagged, never removed; the analysis therefore keeps the full spread, which is deliberate for traceability but can move a mean.",
-        "Regression is OLS on complete cases only; residual diagnostics and multicollinearity (VIF) are not part of this version.",
+        "Regression is OLS on complete cases; residual normality (Jarque-Bera), constant variance (Breusch-Pagan), VIF and Durbin-Watson are screening checks reported beside the fit, not a model-validation guarantee.",
         "The pipeline does not test independence or the design of the experiment; it cannot know how the data were collected.",
     ]
     if reg.get("ok"):
@@ -2854,6 +3333,10 @@ def main(argv=None):
     ap.add_argument("--case", default="/input/case.json")
     ap.add_argument("--out", default="/app/output")
     ap.add_argument("--work", default="/app/work")
+    ap.add_argument("--sql", default=None,
+                    help="SQL query for a SQLite dataset; overrides the query in case.json")
+    ap.add_argument("--table", default=None,
+                    help="table to read from a SQLite dataset when no query is given")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
 
