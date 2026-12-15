@@ -1,0 +1,108 @@
+{
+ "figures": [
+  {
+   "id": "fig_hist_cement_kg_m3",
+   "kind": "histogram",
+   "variable": "cement_kg_m3",
+   "path": "figures/fig_hist_cement_kg_m3.svg",
+   "n": 95,
+   "data_source": "cleaned table",
+   "caption": "Histogram of cement_kg_m3, n=95; dashed lines mark the mean and the median.",
+   "svg_valid": true,
+   "svg_elements": 21,
+   "svg_labels": 22,
+   "svg_bytes": 3643,
+   "readable": true
+  },
+  {
+   "id": "fig_hist_slag_kg_m3",
+   "kind": "histogram",
+   "variable": "slag_kg_m3",
+   "path": "figures/fig_hist_slag_kg_m3.svg",
+   "n": 96,
+   "data_source": "cleaned table",
+   "caption": "Histogram of slag_kg_m3, n=96; dashed lines mark the mean and the median.",
+   "svg_valid": true,
+   "svg_elements": 21,
+   "svg_labels": 22,
+   "svg_bytes": 3617,
+   "readable": true
+  },
+  {
+   "id": "fig_hist_fly_ash_kg_m3",
+   "kind": "histogram",
+   "variable": "fly_ash_kg_m3",
+   "path": "figures/fig_hist_fly_ash_kg_m3.svg",
+   "n": 96,
+   "data_source": "cleaned table",
+   "caption": "Histogram of fly_ash_kg_m3, n=96; dashed lines mark the mean and the median.",
+   "svg_valid": true,
+   "svg_elements": 21,
+   "svg_labels": 21,
+   "svg_bytes": 3553,
+   "readable": true
+  },
+  {
+   "id": "fig_box_compressive_strength_mpa_by_mix_family",
+   "kind": "boxplot",
+   "variable": "compressive_strength_mpa",
+   "group_column": "mix_family",
+   "path": "figures/fig_box_compressive_strength_mpa_by_mix_family.svg",
+   "group_sizes": {
+    "GGBS": 31,
+    "OPC": 32,
+    "PFA": 31
+   },
+   "data_source": "cleaned table",
+   "subtitle": "Welch ANOVA: p=0.1751, Holm p=1.0000",
+   "note": "box = IQR, line = median, dots = values beyond 1.5 IQR",
+   "caption": "Box plot of compressive_strength_mpa by mix_family; box = IQR, line = median, dots beyond 1.5xIQR; test: Welch ANOVA: p=0.1751, Holm p=1.0000.",
+   "svg_valid": true,
+   "svg_elements": 25,
+   "svg_labels": 11,
+   "svg_bytes": 3688,
+   "readable": true
+  },
+  {
+   "id": "fig_scatter_cement_kg_m3_compressive_strength_mpa",
+   "kind": "scatter",
+   "x": "cement_kg_m3",
+   "y": "compressive_strength_mpa",
+   "path": "figures/fig_scatter_cement_kg_m3_compressive_strength_mpa.svg",
+   "n": 93,
+   "pearson_r": 0.6927572219089705,
+   "data_source": "cleaned table",
+   "note": "line is the least-squares fit through the plotted points",
+   "caption": "Scatter of compressive_strength_mpa against cement_kg_m3, n=93, Pearson r=0.693, with the least-squares fit.",
+   "svg_valid": true,
+   "svg_elements": 102,
+   "svg_labels": 8,
+   "svg_bytes": 8882,
+   "readable": true
+  },
+  {
+   "id": "fig_corr_heatmap",
+   "kind": "heatmap",
+   "variables": [
+    "cement_kg_m3",
+    "slag_kg_m3",
+    "fly_ash_kg_m3",
+    "water_kg_m3",
+    "superplasticizer_kg_m3",
+    "coarse_agg_kg_m3",
+    "fine_agg_kg_m3",
+    "age_days",
+    "compressive_strength_mpa"
+   ],
+   "path": "figures/fig_corr_heatmap.svg",
+   "note": "diagonal is 1 by construction and omitted in the labels",
+   "data_source": "cleaned table",
+   "caption": "Pearson correlation matrix across 9 numeric columns; blue positive, red negative, values printed in each cell.",
+   "svg_valid": true,
+   "svg_elements": 82,
+   "svg_labels": 92,
+   "svg_bytes": 17754,
+   "readable": true
+  }
+ ]
+}
