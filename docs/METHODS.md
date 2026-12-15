@@ -92,7 +92,17 @@ Guards: a singular design returns `ok: false, reason: "singular design matrix"`;
 constant response returns `ok: false, reason: "constant response, R2 undefined"`;
 too few complete rows returns the count. It does not report an R² it cannot
 compute. Residual diagnostics and VIF are out of scope for this version and are
-listed in `LIMITATIONS.md`.
+reported as screening checks: residual normality (Jarque-Bera on the residuals),
+constant variance (Breusch-Pagan: squared residuals on the design, n·R² ~ χ²(k)),
+VIF per predictor from auxiliary regressions (a predictor explained exactly by the
+others is reported as `null`, i.e. infinite), and Durbin-Watson on the row order.
+They are checks, not proof of a correct model — see `LIMITATIONS.md`.
+
+Also reported: `categorical_association`, a chi-square test of independence for
+every pair of categorical columns with Cramér's V as effect size and Holm
+correction. `expected_lt5` marks a pair with an expected cell count under 5,
+where the asymptotic p is unreliable; the pair is reported with that warning
+rather than dropped.
 
 ## 6. Numbers
 
