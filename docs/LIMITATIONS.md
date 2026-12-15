@@ -63,11 +63,15 @@ about a pair survives unless the design controls for the others.
 
 ## 7. Regression is in-sample OLS on complete cases
 
-No residual diagnostics, no autocorrelation check, no VIF, no penalty, no
-train/test split. The reported R² is an in-sample fit and **is not a
-predictive-accuracy claim**. Collinear predictors (very common in mixtures that
-sum to a constant) inflate the standard errors; the singular case is reported, the
-merely ill-conditioned one is not.
+Residual normality (Jarque-Bera), constant variance (Breusch-Pagan), VIF per
+predictor and Durbin-Watson are reported beside the fit as **screening checks** —
+they can point at a problem, they do not prove the model is right, and they are
+not a validation of the causal structure. There is no penalty, no train/test
+split, and no influence or leverage diagnostic. The reported R² is an in-sample
+fit and **is not a predictive-accuracy claim**. Collinear predictors (very common
+in mixtures that sum to a constant) inflate the standard errors; VIF above 10 is
+listed in `collinear_predictors`, the singular case is reported, the merely
+ill-conditioned one is only visible through the VIF.
 
 ## 8. Multiple testing is corrected within the run, not across studies
 
