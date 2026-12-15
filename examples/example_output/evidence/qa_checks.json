@@ -27,7 +27,7 @@
  {
   "check": "figures_parse_and_carry_data",
   "status": "pass",
-  "detail": "figures/fig_hist_cement_kg_m3.svg: 19 marks, 20 labels; figures/fig_hist_slag_kg_m3.svg: 19 marks, 20 labels; figures/fig_hist_fly_ash_kg_m3.svg: 19 marks, 19 labels; figures/fig_box_compressive_strength_mpa_by_mix_family.svg: 25 marks, 10 labels"
+  "detail": "figures/fig_hist_cement_kg_m3.svg: 21 marks, 22 labels; figures/fig_hist_slag_kg_m3.svg: 21 marks, 22 labels; figures/fig_hist_fly_ash_kg_m3.svg: 21 marks, 21 labels; figures/fig_box_compressive_strength_mpa_by_mix_family.svg: 25 marks, 11 labels"
  },
  {
   "check": "report_numbers_from_results",
