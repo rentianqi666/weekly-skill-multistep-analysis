@@ -43,6 +43,7 @@ it. It must keep `scripts/` next to `SKILL.md`:
   scripts/analyze.py
   scripts/selftest.py
   scripts/verify_distributions.py
+  scripts/verify_result.py
   docs/      examples/
 ```
 
@@ -54,8 +55,12 @@ Nothing is written outside `--out` and `--work`, and no network access is used.
 # the normal path: a case file that names (or embeds) its dataset
 python scripts/analyze.py --case /input/case.json --out /app/output --work /app/work
 
-# a bare table, no case file
-python scripts/analyze.py --case /input/case.json   # case.json with {"dataset": {"path": "x.csv"}}
+# a SQLite case that needs a particular query (recorded in result.json)
+python scripts/analyze.py --case /input/case.json --out /app/output --work /app/work \
+    --sql "SELECT grp, AVG(x) FROM t GROUP BY grp" --table t
+
+# check the result against its own contract before quoting it
+python scripts/verify_result.py --result /app/output/result.json
 ```
 
 `--quiet` suppresses the summary JSON. Exit code is 0 for `ok`/`partial` and 2
@@ -90,7 +95,7 @@ Test selection, effect sizes, the exact formulas and the fallbacks are in
 
 ```bash
 python scripts/selftest.py               # 40 behavioural checks, self-generated fixtures
-python scripts/verify_distributions.py   # 36 numerical checks vs published critical values
+python scripts/verify_distributions.py   # 41 numerical checks vs published critical values
 ```
 
 Both run in a few seconds and need no third-party package. `selftest.py` covers
@@ -111,6 +116,7 @@ squared; Spearman is invariant under monotone transforms).
 | `scripts/analyze.py` | the pipeline (single file, standard library only) |
 | `scripts/selftest.py` | behavioural self-test |
 | `scripts/verify_distributions.py` | numerical validation of the statistics |
+| `scripts/verify_result.py` | validates a result.json against its contract and artifacts |
 | `docs/CONTRACT.md` | `result.json` schema, contract resolution, field dictionary |
 | `docs/METHODS.md` | statistical choices, formulas, fallbacks |
 | `docs/LIMITATIONS.md` | what the numbers do not support |
@@ -123,5 +129,6 @@ squared; Spearman is invariant under monotone transforms).
 Column roles (group, target) are inferred; the reason is always recorded, and
 using a different grouping changes the tests. Normality screening is
 Jarque–Bera and is not assessable below 8 values per group. Regression is OLS on
-complete cases with no residual diagnostics. Independence of observations cannot
+complete cases with screening diagnostics (residual normality, Breusch-Pagan,
+VIF, Durbin-Watson) reported beside the fit. Independence of observations cannot
 be read off a file. `docs/LIMITATIONS.md` has the full list.
